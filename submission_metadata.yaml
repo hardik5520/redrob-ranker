@@ -20,7 +20,7 @@ team_members:
 # Code and reproducibility
 # ============================================================================
 github_repo: "https://github.com/hardik5520/redrob-ranker"
-sandbox_link: "https://huggingface.co/spaces/FILL-ME/redrob-ranker"
+sandbox_link: "https://redrob-ranker-emk2knyhdpubq5kmxxivcg.streamlit.app/"
 reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./outputs/submission.csv"
 
 # ============================================================================
@@ -45,7 +45,7 @@ ai_tools_used:
 ai_usage_summary: |
   Used Claude (Claude Code) for architecture discussion, code review, and
   pair-programming the pipeline. No candidate data was sent to any hosted LLM,
-  and no LLM is called during the ranking step — it is fully offline, CPU-only,
+  and no LLM is called during the ranking step it is fully offline, CPU-only,
   numpy/pandas, with embeddings precomputed locally via fastembed (ONNX).
 
 # ============================================================================

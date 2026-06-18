@@ -68,7 +68,6 @@ eval/
   ablation.py          # one-pass ablation across scorer variants
   gold_set.json        # hand-labeled relevance tiers (0–5) for validation
 app.py                 # Streamlit dashboard / sandbox (browse shortlist, emails, live ranker)
-make_pdf_deck.py       # regenerates the approach deck (REDROB_DECK.pdf)
 artifacts/             # committed: candidate_embeddings.npy (fp16), jd_embedding.npy, ids
 ```
 
