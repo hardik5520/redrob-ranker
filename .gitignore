@@ -1,0 +1,26 @@
+# data (provided by organizers — do not commit)
+candidates.jsonl
+candidates.jsonl.gz
+sample_candidates.json
+*.docx
+validate_submission.py
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# local model cache
+.fastembed_cache/
+
+# outputs are regenerated; keep the final one if you like
+outputs/*.tmp
+
+# deck build
+node_modules/
+slide-*.jpg
+package-lock.json
+
+# runtime logs
+outputs/*.log

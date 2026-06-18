@@ -1,0 +1,78 @@
+# Redrob Hackathon — Submission Metadata
+# (mirrors the portal metadata; fill in team identity before submitting)
+
+team_name: "Sparty"
+
+primary_contact:
+  name: "Hardik Arora"
+  email: "hardikarora5520@gmail.com"
+  phone: "+1 5173916994, +91-8299490522"
+
+team_members:
+  - name: "Hardik Arora"
+    email: "hardikarora5520@gmail.com"
+    role: "Research Assistant"
+  - name: "Anand Kumar"
+    email: "kranand011@gmail.com"
+    role: "Software Engineer"
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/FILL-ME/redrob-ranker"
+sandbox_link: "https://huggingface.co/spaces/FILL-ME/redrob-ranker"
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./outputs/submission.csv"
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "MacBook Pro (Intel), local"
+  cpu_cores: 12
+  ram_gb: 32
+  python_version: "3.11.15"
+  os: "macOS 14 (Darwin 23.6)"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: true
+  pre_computation_time_minutes: 15   # one-time embedding of 100k profiles
+
+# ============================================================================
+# AI tools declaration (transparency only)
+# ============================================================================
+ai_tools_used:
+  - "Claude"
+ai_usage_summary: |
+  Used Claude (Claude Code) for architecture discussion, code review, and
+  pair-programming the pipeline. No candidate data was sent to any hosted LLM,
+  and no LLM is called during the ranking step — it is fully offline, CPU-only,
+  numpy/pandas, with embeddings precomputed locally via fastembed (ONNX).
+
+# ============================================================================
+# Approach summary
+# ============================================================================
+methodology_summary: |
+  Hybrid: precomputed bge-small embeddings (semantic recall for "plain-language"
+  fits) + an explainable multi-factor scorer whose weights encode the JD's
+  intent. Eight components (semantic, role-fit, career-evidence, skill-trust,
+  experience, product-vs-services, education, location) are combined, then
+  multiplied by a behavioral availability modifier and by JD-derived
+  disqualifier gates (consulting-only, CV/speech-only, research-only,
+  LangChain-recent-only, tech-lead-no-code, title-chaser, non-India). The
+  current title is the decisive anti-keyword-stuffer signal; skills are trusted
+  only when corroborated by endorsements + duration + assessment scores; career
+  descriptions outweigh the gameable skills array. A deterministic honeypot
+  detector forces impossible profiles out (0% in our top-100). Reasoning is
+  generated deterministically from real fields (no hallucination). The ranking
+  step is CPU-only, offline, < 5 min on 100k candidates. Validated with a
+  hand-labeled gold set (NDCG@10/@50, MAP, P@10) and ablations.
+
+# ============================================================================
+# Declarations
+# ============================================================================
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true
