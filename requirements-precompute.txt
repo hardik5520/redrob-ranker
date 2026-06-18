@@ -1,0 +1,15 @@
+# Deps ONLY needed to (re)generate the embedding artifacts with
+# build_artifacts.py. NOT required for the ranking step or the dashboard —
+# the artifacts (artifacts/*.npy) are committed, so rank.py/app.py run without
+# any of these.
+#
+# Use Python 3.11 or 3.12 here (fastembed/onnxruntime have no 3.13+ wheels).
+#   python3.11 -m venv .venv && . .venv/bin/activate
+#   pip install -r requirements.txt -r requirements-precompute.txt
+#   python build_artifacts.py --candidates ./candidates.jsonl
+
+model2vec>=0.8        # default static-embedding backend (EMB_BACKEND="model2vec")
+
+# Optional — only if you switch EMB_BACKEND="bge" in config.py:
+# fastembed>=0.7
+# onnxruntime>=1.20

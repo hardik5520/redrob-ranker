@@ -75,11 +75,12 @@ artifacts/             # committed: candidate_embeddings.npy (fp16), jd_embeddin
 ## Reproduce
 
 ```bash
-# 0. install (Python 3.11)
+# 0. install (Python 3.11 or 3.12 for the precompute libs)
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt                       # runtime: numpy, pandas, streamlit
 
-# 1. PRE-COMPUTE embeddings (one-time; needs network to fetch the model once)
+# 1. PRE-COMPUTE embeddings (one-time; only if rebuilding artifacts/)
+pip install -r requirements-precompute.txt            # model2vec (precompute only)
 python build_artifacts.py --candidates ./candidates.jsonl
 
 # 2. RANK — the single graded command (CPU only, offline, < 5 min)
@@ -103,8 +104,8 @@ submission spec's sandbox requirement, Section 10.5 — it accepts a small
 candidate sample and runs the ranker end-to-end on CPU).
 
 ```bash
-pip install streamlit          # not in the core requirements; needed only for the dashboard
-streamlit run app.py           # opens http://localhost:8501
+pip install -r requirements.txt   # includes streamlit
+streamlit run app.py              # opens http://localhost:8501
 ```
 
 Three tabs:

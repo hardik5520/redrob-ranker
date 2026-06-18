@@ -1,19 +1,8 @@
-# ---- Ranking step (rank.py) needs ONLY these two (CPU, no network) ----
-numpy==1.26.4
-pandas==3.0.3
-
-# ---- Pre-computation step (build_artifacts.py) — offline, one-time ----
-# Default backend: model2vec static embeddings (pure numpy, no torch, fast CPU).
-model2vec==0.8.2
-# Optional higher-quality backend (EMB_BACKEND="bge"): bge-small via ONNX.
-fastembed==0.8.0
-onnxruntime==1.23.2
-
-# ---- Eval / utilities ----
-pyarrow==24.0.0
-scikit-learn==1.9.0
-rank-bm25==0.2.2
-tqdm==4.68.3
-
-# ---- Dashboard / sandbox (app.py) — not needed for the ranking step ----
-streamlit==1.58.0
+# Runtime deps for the GRADED ranking step (rank.py) and the dashboard (app.py).
+# Deliberately minimal and loosely pinned so it installs cleanly anywhere —
+# including Streamlit Community Cloud (Python 3.14) and any reproduction box.
+# The ranking step uses precomputed embeddings (committed in artifacts/), so it
+# needs nothing beyond numpy + pandas.
+numpy>=1.26
+pandas>=2.0
+streamlit>=1.40
