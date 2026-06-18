@@ -19,7 +19,7 @@ team_members:
 # ============================================================================
 # Code and reproducibility
 # ============================================================================
-github_repo: "https://github.com/FILL-ME/redrob-ranker"
+github_repo: "https://github.com/hardik5520/redrob-ranker"
 sandbox_link: "https://huggingface.co/spaces/FILL-ME/redrob-ranker"
 reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./outputs/submission.csv"
 

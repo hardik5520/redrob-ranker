@@ -130,14 +130,23 @@ with tab2:
 with tab3:
     st.subheader("Rank a small candidate sample live")
     up = st.file_uploader("Upload candidates (.jsonl or .json array, <=100)", type=["jsonl", "json"])
-    use_sample = st.checkbox("Use bundled sample_candidates.json", value=not bool(up))
+
+    # bundled sample: prefer the full 50-profile sample if present (local), else
+    # the committed 3-candidate test file (so the hosted sandbox works out-of-the-box)
+    SAMPLE = next((p for p in ("sample_candidates.json", "test_candidates.jsonl") if os.path.exists(p)), None)
+    use_sample = st.checkbox(
+        f"Use bundled sample ({SAMPLE})" if SAMPLE else "No bundled sample found — upload a file",
+        value=not bool(up), disabled=SAMPLE is None)
+
+    def _parse(text):
+        text = text.strip()
+        return json.loads(text) if text.startswith("[") else [json.loads(l) for l in text.splitlines() if l.strip()]
 
     cands = []
     if up is not None:
-        txt = up.read().decode("utf-8").strip()
-        cands = json.loads(txt) if txt.startswith("[") else [json.loads(l) for l in txt.splitlines() if l.strip()]
-    elif use_sample and os.path.exists("sample_candidates.json"):
-        cands = json.load(open("sample_candidates.json"))
+        cands = _parse(up.read().decode("utf-8"))
+    elif use_sample and SAMPLE:
+        cands = _parse(open(SAMPLE, encoding="utf-8").read())
 
     if not cands:
         st.info("Upload a file or tick the sample box to run the ranker.")
