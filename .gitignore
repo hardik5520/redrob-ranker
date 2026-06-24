@@ -3,7 +3,7 @@ candidates.jsonl
 candidates.jsonl.gz
 sample_candidates.json
 *.docx
-validate_submission.py
+#validate_submission.py
 
 # python
 .venv/

@@ -69,12 +69,20 @@ st.title("🎯 Redrob Ranker")
 st.caption("Senior AI Engineer (Founding Team) — ranking 100,000 candidates by fit, not keywords. "
            "CPU-only, offline ranking step.")
 
+def _runtime_label():
+    try:
+        s = json.load(open("outputs/run_stats.json"))
+        return f"{s['rank_seconds']:.0f}s", f"last measured rank.py run on {s['n_candidates']:,} candidates (CPU, no GPU/network)"
+    except Exception:
+        return "n/a", "run rank.py to record the runtime"
+
+rt_val, rt_help = _runtime_label()
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Composite (gold set)", "0.992")
 c2.metric("Honeypots in top-100", "0", help="Disqualification threshold is >10")
 c3.metric("Top-100 = AI roles", "97 + 3", help="97 AI-core + 3 plain-language adjacents")
 c4.metric("Top-100 in India", "100%", help="Non-India down-weighted (no visa sponsorship)")
-c5.metric("Rank runtime", "~90s", help="100k candidates on CPU, no GPU, no network")
+c5.metric("Rank runtime", rt_val, help=rt_help)
 
 tab1, tab2, tab3 = st.tabs(["🏆 Shortlist (top 100)", "✉️ Rejection emails", "⚙️ Live ranker"])
 
@@ -128,8 +136,8 @@ with tab2:
 
 # ---------------- Tab 3: live ranker ----------------
 with tab3:
-    st.subheader("Rank a small candidate sample live")
-    up = st.file_uploader("Upload candidates (.jsonl or .json array, <=100)", type=["jsonl", "json"])
+    st.subheader("Rank a candidate sample live")
+    up = st.file_uploader("Upload candidates (.jsonl or .json array, up to 500 MB)", type=["jsonl", "json"])
 
     # bundled sample: prefer the full 50-profile sample if present (local), else
     # the committed 3-candidate test file (so the hosted sandbox works out-of-the-box)
@@ -151,21 +159,23 @@ with tab3:
     if not cands:
         st.info("Upload a file or tick the sample box to run the ranker.")
     else:
-        cands = cands[:100]
-        rows = []
-        for c in cands:
-            f = build_features(c)
-            hp = honeypot.detect(c)["is_honeypot"]
-            cos = float(jd @ embs[id2row[c["candidate_id"]]].astype(np.float32)) \
-                if (jd is not None and c["candidate_id"] in id2row) else 0.5
-            r = scoring.score_candidate(f, cos, hp)
-            rows.append({"score": round(r["score"], 4), "candidate_id": f["candidate_id"],
-                         "title": f["current_title"], "yoe": f["years_of_experience"],
-                         "country": f["country"], "honeypot": hp,
-                         "gates": ", ".join(r["gates_fired"]),
-                         "reasoning": reasoning.generate(c, f, r, 1)})
-        df = pd.DataFrame(sorted(rows, key=lambda x: -x["score"]))
-        df.insert(0, "rank", range(1, len(df) + 1))
+        with st.spinner(f"Ranking {len(cands):,} candidates..."):
+            rows = []
+            for c in cands:
+                f = build_features(c)
+                hp = honeypot.detect(c)["is_honeypot"]
+                cos = float(jd @ embs[id2row[c["candidate_id"]]].astype(np.float32)) \
+                    if (jd is not None and c["candidate_id"] in id2row) else 0.5
+                r = scoring.score_candidate(f, cos, hp)
+                rows.append({"score": round(r["score"], 4), "candidate_id": f["candidate_id"],
+                             "name": f["name"], "title": f["current_title"],
+                             "yoe": f["years_of_experience"], "country": f["country"],
+                             "honeypot": hp, "gates": ", ".join(r["gates_fired"]),
+                             "reasoning": reasoning.generate(c, f, r, 1)})
+            df = pd.DataFrame(sorted(rows, key=lambda x: -x["score"]))
+            df.insert(0, "rank", range(1, len(df) + 1))
+        st.success(f"Ranked {len(df):,} candidates.")
         st.dataframe(df, use_container_width=True, hide_index=True)
-        st.caption(f"Ranked {len(df)} candidates. Semantic similarity uses precomputed vectors when the "
-                   f"candidate_id is known; otherwise the scorer runs without the semantic term.")
+        st.caption("Semantic similarity uses precomputed vectors when the candidate_id is known; "
+                   "otherwise the scorer runs without the semantic term. Large uploads are processed "
+                   "row-by-row here — for the full 100k pool, run rank.py (it's the optimized path).")

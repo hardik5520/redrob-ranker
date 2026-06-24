@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 import argparse
 import csv
+import json
 import os
 import sys
 import time
@@ -59,12 +60,18 @@ def main():
     ap.add_argument("--no-gates", action="store_true", help="ablation: drop disqualifier gates (keeps honeypot)")
     ap.add_argument("--no-semantic", action="store_true", help="ablation: drop embedding similarity")
     args = ap.parse_args()
+    t_master = time.time()
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     if args.no_semantic:
-        embs, jd, id2row = None, None, {}
+        embs, jd, id2row, all_cos = None, None, {}, None
     else:
         embs, jd, id2row = load_artifacts()
+        # Vectorized cosine: stack all candidate vectors and do ONE matrix-vector
+        # multiply (embs @ jd) to get every similarity at once, instead of a
+        # per-candidate dot product inside the loop. Values are identical; it's
+        # just computed in bulk by NumPy/BLAS. Single-process, memory-safe.
+        all_cos = embs.astype(np.float32) @ jd
 
     # ---- Pass 1: score everyone (memory-light: keep only (score, id)) ----
     t0 = time.time()
@@ -78,7 +85,7 @@ def main():
             cos = 0.5
         else:
             row = id2row.get(cid)
-            cos = float(jd @ embs[row]) if row is not None else 0.4
+            cos = float(all_cos[row]) if row is not None else 0.4
         r = scoring.score_candidate(
             f, cos, hp,
             use_behavioral=not args.no_behavioral,
@@ -139,6 +146,13 @@ def main():
                         note["contact"], ascii_clean(note["internal_note"]),
                         ascii_clean(note["email_subject"]), ascii_clean(note["email_body"])])
     print(f"Wrote {args.rejections} (near-miss pool of {len(pool)})")
+
+    # record the real runtime so the dashboard can show it (no hardcoded number)
+    total = round(time.time() - t_master, 1)
+    stats_path = os.path.join(os.path.dirname(os.path.abspath(args.out)), "run_stats.json")
+    with open(stats_path, "w") as fh:
+        json.dump({"rank_seconds": total, "n_candidates": n}, fh)
+    print(f"Total ranking runtime: {total}s for {n:,} candidates")
 
 
 if __name__ == "__main__":
